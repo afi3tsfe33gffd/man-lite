@@ -20,17 +20,14 @@ RUN curl -fL \
     -o /usr/local/bin/sni-spoof-rs \
     && chmod +x /usr/local/bin/sni-spoof-rs
 COPY x/x.zip /tmp/x.zip
-COPY x/am.zip /tmp/am.zip
 RUN mkdir -p /root/x \
     && unzip -o /tmp/x.zip -d /root/x \
-    && unzip -o /tmp/am.zip -d /root/x \
-    && rm /tmp/x.zip /tmp/am.zip \
-    && test -f /root/x/arman \
-    && chmod 755 /root/x/arman
+    && rm /tmp/x.zip \
+    && chmod 755 /root/x/x
 COPY cotten/CottenDns_Client_Linux-Legacy_AMD64_v2026.10.24.183015-7db7b73 /usr/local/bin/cotten
 COPY cotten/slipnet-linux-amd64 /usr/local/bin/slipnet
 
-RUN chmod +x /usr/local/bin/cotten /usr/local/bin/slipnet /root/x/x
+RUN chmod +x /usr/local/bin/cotten /usr/local/bin/slipnet
 RUN curl -fL \
     https://github.com/CluvexStudio/Aether/releases/download/v2.4.0/aether-linux-x86_64-musl.tar.gz \
     -o /tmp/aether.tar.gz \
