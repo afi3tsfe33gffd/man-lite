@@ -1,8 +1,6 @@
 #!/bin/sh
 set -eu
 
-export NGINX_PORT="${NGINX_PORT:-3000}"
-
 # Environment switches: 1 = enabled, 0/empty/unset = disabled
 ENABLE_USR2_SNI="${ENABLE_USR2_SNI:-0}"
 ENABLE_HUP_AETHER_PSIPHON="${ENABLE_HUP_AETHER_PSIPHON:-0}"
@@ -16,18 +14,9 @@ XRAY_PID=""
 SNI_PID=""
 AETHER_PID=""
 AETHER_WG_PID=""
-NGINX_PID=""
-
-echo "Generating nginx configuration..."
-envsubst '${NGINX_PORT}' \
-  < /etc/nginx/nginx.conf.template \
-  > /etc/nginx/nginx.conf
 
 echo "Testing Xray configuration..."
 /usr/bin/xray -test -config /etc/xray/config.json
-
-echo "Testing Nginx configuration..."
-nginx -t
 
 # ---------------- Xray ----------------
 
@@ -206,10 +195,6 @@ else
     echo "Aether WireGuard disabled."
 fi
 
-echo "Starting Nginx..."
-nginx -g "daemon off;" &
-NGINX_PID=$!
-
 # ---------------- Cleanup ----------------
 
 cleanup() {
@@ -228,11 +213,6 @@ cleanup() {
     if [ -n "${SNI_PID:-}" ]; then
         kill -TERM "$SNI_PID" 2>/dev/null || true
         wait "$SNI_PID" 2>/dev/null || true
-    fi
-
-    if [ -n "${NGINX_PID:-}" ]; then
-        kill -TERM "$NGINX_PID" 2>/dev/null || true
-        wait "$NGINX_PID" 2>/dev/null || true
     fi
 }
 
@@ -257,7 +237,6 @@ fi
 
 while :; do
     kill -0 "$XRAY_PID" 2>/dev/null || break
-    kill -0 "$NGINX_PID" 2>/dev/null || break
 
     if [ "$ENABLE_USR2_SNI" = "1" ]; then
         kill -0 "$SNI_PID" 2>/dev/null || break
