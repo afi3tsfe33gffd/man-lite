@@ -8,8 +8,6 @@ RUN apk add --no-cache \
     tzdata \
     sqlite \
     unzip \
-    nginx \
-    gettext \
     tmux \
     nano \
     jq \
@@ -38,7 +36,6 @@ RUN curl -fL \
     && install -m 755 /tmp/pt/psiphon-tunnel-core /usr/local/bin/pt/psiphon-tunnel-core \
     && rm -rf /tmp/aether.tar.gz /tmp/aether /tmp/pt
 
-COPY nginx.conf.template /etc/nginx/nginx.conf.template
 COPY start.sh /start.sh
 
 RUN chmod +x /start.sh
